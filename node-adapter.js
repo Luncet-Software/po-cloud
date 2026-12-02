@@ -12,6 +12,12 @@ const HOP_BY_HOP_HEADERS = [
   "upgrade"
 ];
 
+const RESPONSE_HEADERS_TO_SKIP = new Set([
+  ...HOP_BY_HOP_HEADERS,
+  "content-encoding",
+  "content-length"
+]);
+
 export async function handleNodeRequest(req, res) {
   try {
     const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
@@ -56,7 +62,7 @@ export async function handleNodeRequest(req, res) {
       res.statusMessage = response.statusText;
     }
     response.headers.forEach((value, name) => {
-      if (name !== "set-cookie") {
+      if (name !== "set-cookie" && !RESPONSE_HEADERS_TO_SKIP.has(name)) {
         res.setHeader(name, value);
       }
     });
