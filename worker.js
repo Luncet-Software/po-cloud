@@ -193,7 +193,119 @@ async function proxyCloudMoon(request) {
   if (contentType.includes("text/html")) {
     let html = await response.text();
     html = blockAdsInHTML(html);
+    html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, "<title>Arch Cloud</title>");
     const injectionCode = `
+<style id="arch-cloud-ui">
+  :root { color-scheme: dark; }
+  html, body { background: #000 !important; color: #fff !important; }
+  body *:not(img):not(video):not(canvas):not(iframe):not(svg):not(path) {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+  }
+  aside.sidebar, [class*="sidebar"] { display: none !important; }
+  .content:has(> aside.sidebar) {
+    display: block !important;
+    gap: 0 !important;
+    background: #000 !important;
+  }
+  .content:has(> aside.sidebar) > :not(aside.sidebar) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .logo img, img[alt="CloudMoon"] { display: none !important; }
+  .logo span { display: none !important; }
+  .logo::after {
+    content: "Arch Cloud";
+    color: #fff !important;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .social-links, .social-button, [class*="social-links"], [class*="social-button"],
+  a[href*="discord.gg" i], a[href*="discord.com" i],
+  a[href*="instagram.com" i], a[href*="facebook.com" i],
+  a[href*="twitter.com" i], a[href*="x.com" i],
+  a[href*="tiktok.com" i], a[href*="youtube.com" i],
+  a[href*="youtu.be" i], a[href*="reddit.com" i],
+  a[href*="telegram.me" i], a[href*="t.me" i],
+  a[href*="linkedin.com" i] { display: none !important; }
+</style>
+<script id="arch-cloud-branding">
+(function() {
+  const brandName = 'Arch Cloud';
+  const socialDomains = [
+    'discord.gg', 'discord.com', 'instagram.com', 'facebook.com',
+    'twitter.com', 'x.com', 'tiktok.com', 'youtube.com', 'youtu.be',
+    'reddit.com', 'telegram.me', 't.me', 'linkedin.com'
+  ];
+
+  function replaceBrandName(value) {
+    return value.replace(/cloudmoon/gi, brandName);
+  }
+
+  function applyBranding() {
+    if (document.title !== brandName) document.title = brandName;
+    document.querySelectorAll('meta[content], [alt], [title], [aria-label]').forEach(function(element) {
+      ['content', 'alt', 'title', 'aria-label'].forEach(function(attribute) {
+        if (element.hasAttribute(attribute)) {
+          const value = element.getAttribute(attribute);
+          const brandedValue = replaceBrandName(value);
+          if (value !== brandedValue) element.setAttribute(attribute, brandedValue);
+        }
+      });
+    });
+    document.querySelectorAll('.logo').forEach(function(logo) {
+      logo.querySelectorAll('img').forEach(function(image) { image.remove(); });
+      const labels = logo.querySelectorAll('span');
+      if (labels.length) {
+        labels.forEach(function(label) {
+          if (label.textContent.trim() !== brandName) label.textContent = brandName;
+        });
+      } else {
+        const label = document.createElement('span');
+        label.textContent = brandName;
+        logo.appendChild(label);
+      }
+    });
+    document.querySelectorAll('.social-links, .social-button').forEach(function(element) {
+      element.remove();
+    });
+    document.querySelectorAll('a[href]').forEach(function(link) {
+      const href = link.href.toLowerCase();
+      if (socialDomains.some(function(domain) { return href.includes(domain); })) {
+        const item = href.includes('discord') ? link.closest('li') : null;
+        (item || link).remove();
+      }
+    });
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      if (!textNode.parentElement.closest('script, style')) {
+        const brandedText = replaceBrandName(textNode.nodeValue);
+        if (textNode.nodeValue !== brandedText) textNode.nodeValue = brandedText;
+      }
+    }
+  }
+
+  function startBranding() {
+    applyBranding();
+    const observer = new MutationObserver(applyBranding);
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['href', 'content']
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startBranding, { once: true });
+  } else {
+    startBranding();
+  }
+})();
+<\/script>
 <style id="cm-ad-blocker-css">
   /* Hide ONLY the specific ad container divs */
   .a-div-horizontal,
@@ -598,15 +710,15 @@ function getMainHTML() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Classroom</title>
-    <meta name="description" content="Play Roblox, Fortnite, Call of Duty Mobile, Delta Force, and more in your browser">
+    <title>Arch Cloud</title>
+    <meta name="description" content="Arch Cloud gaming">
     
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#2d2d2d">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="CloudMoon">
+    <meta name="apple-mobile-web-app-title" content="Arch Cloud">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/favicon.png">
     
@@ -620,8 +732,8 @@ function getMainHTML() {
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-            background: #0d1117;
-            color: #c9d1d9;
+            background: #000;
+            color: #fff;
             overflow: hidden;
         }
         
@@ -636,7 +748,7 @@ function getMainHTML() {
             flex: 1;
             width: 100%;
             height: 100%;
-            background: white;
+            background: #000;
             position: relative;
         }
         
@@ -644,7 +756,7 @@ function getMainHTML() {
             width: 100%;
             height: 100%;
             border: none;
-            background: white;
+            background: #000;
             outline: none;
         }
         
@@ -673,11 +785,11 @@ function getMainHTML() {
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: none;
-            background: rgba(45, 45, 45, 0.85);
+            border: 1px solid #fff;
+            background: rgba(0, 0, 0, 0.9);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            color: #e0e0e0;
+            color: #fff;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -687,7 +799,8 @@ function getMainHTML() {
         }
 
         .dock-btn:hover {
-            background: rgba(74, 74, 74, 0.95);
+            background: #fff;
+            color: #000;
         }
 
         .dock-btn:active {
@@ -789,7 +902,7 @@ function getMainHTML() {
                     const sandboxAttr = isGame ? SANDBOX_GAME : SANDBOX_HOME;
                     iframe.setAttribute('sandbox', sandboxAttr);
                     iframe.setAttribute('allow', ALLOW_PERMISSIONS);
-                    iframe.setAttribute('title', isGame ? 'Game Preview' : 'CloudMoon Preview');
+                    iframe.setAttribute('title', isGame ? 'Game Preview' : 'Arch Cloud Preview');
                     iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
                     iframe.setAttribute('importance', 'high');
                     iframe.setAttribute('loading', 'eager');
@@ -972,15 +1085,15 @@ __name(getMainHTML, "getMainHTML");
 function getManifest() {
   return JSON.stringify({
     "id": "/?source=pwa",
-    "name": "Google Classroom",
-    "short_name": "Classroom",
-    "description": "A Simple way for Parents, Students, And teachers to connect trought learning using Googles most powerfull Google classroom version yet",
+    "name": "Arch Cloud",
+    "short_name": "Arch Cloud",
+    "description": "Arch Cloud gaming",
     "start_url": "/?source=pwa",
     "scope": "/",
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
-    "background_color": "#0d1117",
-    "theme_color": "#2d2d2d",
+    "background_color": "#000000",
+    "theme_color": "#000000",
     "orientation": "any",
     "icons": [
       {
