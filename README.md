@@ -15,6 +15,20 @@ To deploy your own Cloudmoon InPlay Cloudflare worker, click the deploy to Cloud
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sriail/Cloudmoon-InPlay)
 
+### Vercel
+
+Import this repository into Vercel and deploy it with the included `vercel.json` configuration. No build command or environment variables are required. The Node.js function forwards requests to the existing worker handler.
+
+### Run locally
+
+Install Node.js 20 or newer, then run:
+
+```sh
+npm run dev
+```
+
+Open `http://localhost:3000`. Set the `PORT` environment variable to use a different port.
+
 Or use our official Site/ Deployment at: https://google-classroom.sriail.workers.dev/
 
 > [!TIP]

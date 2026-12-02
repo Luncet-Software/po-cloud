@@ -161,12 +161,16 @@ async function proxyCloudMoon(request) {
   if (!headers.has("User-Agent")) {
     headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
   }
-  const proxyRequest = new Request(targetURL, {
+  const proxyRequestInit = {
     method: request.method,
     headers,
-    body: request.body,
     redirect: "follow"
-  });
+  };
+  if (request.body) {
+    proxyRequestInit.body = request.body;
+    proxyRequestInit.duplex = "half";
+  }
+  const proxyRequest = new Request(targetURL, proxyRequestInit);
   let response;
   try {
     response = await fetch(proxyRequest);
@@ -190,6 +194,16 @@ async function proxyCloudMoon(request) {
     let html = await response.text();
     html = blockAdsInHTML(html);
     const injectionCode = `
+<style id="cm-monochrome-ui">
+  :root { color-scheme: dark; }
+  html, body { background: #000 !important; color: #fff !important; }
+  button, input, select, textarea {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+  }
+  .sidebar { display: none !important; }
+</style>
 <style id="cm-ad-blocker-css">
   /* Hide ONLY the specific ad container divs */
   .a-div-horizontal,
@@ -550,6 +564,8 @@ function fixButtons() {
     } else {
       html = injectionCode + html;
     }
+    newHeaders.delete("content-length");
+    newHeaders.delete("content-encoding");
     return new Response(html, {
       status: response.status,
       statusText: response.statusText,
@@ -614,8 +630,8 @@ function getMainHTML() {
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-            background: #0d1117;
-            color: #c9d1d9;
+            background: #000;
+            color: #fff;
             overflow: hidden;
         }
         
@@ -630,7 +646,7 @@ function getMainHTML() {
             flex: 1;
             width: 100%;
             height: 100%;
-            background: white;
+            background: #000;
             position: relative;
         }
         
@@ -638,7 +654,7 @@ function getMainHTML() {
             width: 100%;
             height: 100%;
             border: none;
-            background: white;
+            background: #000;
             outline: none;
         }
         
@@ -667,11 +683,11 @@ function getMainHTML() {
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: none;
-            background: rgba(45, 45, 45, 0.85);
+            border: 1px solid #fff;
+            background: rgba(0, 0, 0, 0.9);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            color: #e0e0e0;
+            color: #fff;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -681,7 +697,8 @@ function getMainHTML() {
         }
 
         .dock-btn:hover {
-            background: rgba(74, 74, 74, 0.95);
+            background: #fff;
+            color: #000;
         }
 
         .dock-btn:active {
@@ -973,8 +990,8 @@ function getManifest() {
     "scope": "/",
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
-    "background_color": "#0d1117",
-    "theme_color": "#2d2d2d",
+    "background_color": "#000000",
+    "theme_color": "#000000",
     "orientation": "any",
     "icons": [
       {
