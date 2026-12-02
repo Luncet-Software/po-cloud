@@ -194,16 +194,6 @@ async function proxyCloudMoon(request) {
     let html = await response.text();
     html = blockAdsInHTML(html);
     const injectionCode = `
-<style id="cm-monochrome-ui">
-  :root { color-scheme: dark; }
-  html, body { background: #000 !important; color: #fff !important; }
-  button, input, select, textarea {
-    background-color: #000 !important;
-    color: #fff !important;
-    border-color: #fff !important;
-  }
-  .sidebar { display: none !important; }
-</style>
 <style id="cm-ad-blocker-css">
   /* Hide ONLY the specific ad container divs */
   .a-div-horizontal,
@@ -630,8 +620,8 @@ function getMainHTML() {
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-            background: #000;
-            color: #fff;
+            background: #0d1117;
+            color: #c9d1d9;
             overflow: hidden;
         }
         
@@ -646,7 +636,7 @@ function getMainHTML() {
             flex: 1;
             width: 100%;
             height: 100%;
-            background: #000;
+            background: white;
             position: relative;
         }
         
@@ -654,7 +644,7 @@ function getMainHTML() {
             width: 100%;
             height: 100%;
             border: none;
-            background: #000;
+            background: white;
             outline: none;
         }
         
@@ -683,11 +673,11 @@ function getMainHTML() {
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: 1px solid #fff;
-            background: rgba(0, 0, 0, 0.9);
+            border: none;
+            background: rgba(45, 45, 45, 0.85);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            color: #fff;
+            color: #e0e0e0;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -697,8 +687,7 @@ function getMainHTML() {
         }
 
         .dock-btn:hover {
-            background: #fff;
-            color: #000;
+            background: rgba(74, 74, 74, 0.95);
         }
 
         .dock-btn:active {
@@ -990,8 +979,8 @@ function getManifest() {
     "scope": "/",
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
-    "background_color": "#000000",
-    "theme_color": "#000000",
+    "background_color": "#0d1117",
+    "theme_color": "#2d2d2d",
     "orientation": "any",
     "icons": [
       {
