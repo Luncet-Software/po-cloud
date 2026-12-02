@@ -740,7 +740,7 @@ function getMainHTML() {
         const btnDock = document.getElementById('btn-dock');
         
         let isShowingGame = false;
-        let mainURL = '/web.cloudmoonapp.com/';
+        let mainURL = '/proxy/' + encodeURIComponent('https://web.cloudmoonapp.com/');
         let shadowRoots = [];
         let currentIframe = null;
         
